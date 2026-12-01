@@ -284,6 +284,11 @@ void Interrupt(NodeContext& node)
     InterruptHTTPServer();
     InterruptHTTPRPC();
     InterruptRPC();
+    // Wake any background-chainstate waiter so shutdown is not blocked.
+    {
+        std::lock_guard<std::mutex> lock(g_rpc_idle_mutex);
+        g_rpc_idle.notify_all();
+    }
     InterruptREST();
     InterruptTorControl();
     InterruptMapPort();
